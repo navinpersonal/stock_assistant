@@ -1,0 +1,33 @@
+{
+    "watchlist": [
+        "RELIANCE.NS",
+        "TCS.NS",
+        "INFY.NS",
+        "HDFCBANK.NS",
+        "ICICIBANK.NS",
+        "SBIN.NS",
+        "BHARTIARTL.NS",
+        "TATAMOTORS.NS",
+        "ITC.NS",
+        "LT.NS",
+        "HINDUNILVR.NS",
+        "AXISBANK.NS",
+        "MARUTI.NS",
+        "SUNPHARMA.NS",
+        "M&M.NS",
+        "WIPRO.NS",
+        "ASIANPAINT.NS",
+        "ADANIENT.NS",
+        "JSWSTEEL.NS",
+        "KOTAKBANK.NS"
+    ],
+    "email_receiver": "navin91174@gmail.com",
+    "phone_number": "918802010840",
+    "whatsapp_apikey": "",
+    "smtp_server": "smtp.gmail.com",
+    "smtp_port": 587,
+    "smtp_sender": "navin91174@gmail.com",
+    "smtp_password": "pawpmrsrufzdbuou",
+    "schedule_time": "09:00",
+    "timezone": "Asia/Kolkata"
+}

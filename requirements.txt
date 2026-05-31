@@ -1,0 +1,11 @@
+flask
+yfinance
+pandas
+numpy
+nltk
+requests
+beautifulsoup4
+schedule
+cryptography
+flask-cors
+gunicorn

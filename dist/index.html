@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Assistant - Intraday Predictor (NSE India)</title>
+    
+    <!-- Google Fonts: Outfit for titles, Inter for body -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Chart.js for technical indicators and candlestick overlays -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- CSS Stylesheet -->
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="glass-bg-glow"></div>
+    <div class="glass-bg-glow-sec"></div>
+    
+    <!-- Main Application Container -->
+    <div class="app-container">
+        
+        <!-- Header Section -->
+        <header class="app-header">
+            <div class="brand">
+                <span class="pulse-dot"></span>
+                <h1 class="brand-title">STOCK <span class="neon-text">ASSISTANT</span></h1>
+                <span class="badge badge-nse">NSE India Only</span>
+            </div>
+            
+            <div class="header-status">
+                <div class="time-widget">
+                    <span class="icon">🕒</span>
+                    <span id="live-time">Loading market time...</span>
+                </div>
+                <div class="schedule-status">
+                    <span class="pulse-icon green"></span>
+                    <span>Scheduled Daily Run: <strong>9:00 AM IST</strong></span>
+                </div>
+            </div>
+        </header>
+        
+        <!-- Dashboard Navigation -->
+        <nav class="app-nav">
+            <button class="nav-btn active" data-tab="dashboard">
+                <span class="btn-icon">📈</span> Dashboard
+            </button>
+            <button class="nav-btn" data-tab="history">
+                <span class="btn-icon">📅</span> History Logs
+            </button>
+            <button class="nav-btn" data-tab="settings">
+                <span class="btn-icon">⚙️</span> Control Center
+            </button>
+        </nav>
+        
+        <!-- Main Content Area -->
+        <main class="app-content">
+            
+            <!-- TAB 1: MAIN DASHBOARD -->
+            <section id="tab-dashboard" class="tab-panel active">
+                
+                <!-- Hero Sentiment Panel & Action Bar -->
+                <div class="hero-grid">
+                    
+                    <!-- Market Sentiment Card -->
+                    <div class="glass-card hero-card sentiment-gauge-card">
+                        <div class="card-header">
+                            <h2 class="card-title">Global Sentiment Index</h2>
+                            <span class="card-subtitle">Geopolitical & Macroeconomic Impact</span>
+                        </div>
+                        <div class="card-body sentiment-gauge-body">
+                            <div class="gauge-container">
+                                <canvas id="sentiment-gauge-canvas" width="200" height="120"></canvas>
+                                <div class="gauge-val" id="sentiment-value">Neutral</div>
+                                <div class="gauge-score" id="sentiment-score">0.0</div>
+                            </div>
+                            <p class="sentiment-desc" id="sentiment-desc">
+                                Global market factors and regional news headlines are pointing to a stable, neutral intraday trading session.
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <!-- Manual Execution and Status Card -->
+                    <div class="glass-card hero-card action-card">
+                        <div class="card-header">
+                            <h2 class="card-title">Daily Run Control</h2>
+                            <span class="card-subtitle">Manual Overrides & Notifications</span>
+                        </div>
+                        <div class="card-body action-body">
+                            <div class="last-run-time">
+                                <span>Last Calculated Run:</span>
+                                <strong id="last-run-timestamp">Never (Trigger below)</strong>
+                            </div>
+                            
+                            <div class="action-buttons">
+                                <button class="btn btn-primary" id="btn-trigger-analysis">
+                                    <span class="btn-label">⚡ Run Prediction Now</span>
+                                    <div class="spinner" id="trigger-spinner"></div>
+                                </button>
+                                
+                                <button class="btn btn-secondary" id="btn-test-notification">
+                                    <span>🔔 Test Alerts (Email/WhatsApp)</span>
+                                </button>
+                            </div>
+                            
+                            <div class="notification-quick-status">
+                                <div class="status-item">
+                                    <span class="label">WhatsApp Alert (+91 8802010840)</span>
+                                    <span class="badge badge-active" id="wa-status">CallMeBot API</span>
+                                </div>
+                                <div class="status-item">
+                                    <span class="label">Email Alert (navin91174@gmail.com)</span>
+                                    <span class="badge badge-active" id="email-status">SMTP</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                </div>
+                
+                <!-- Main Recommendations Section -->
+                <div class="section-container">
+                    <h2 class="section-title">🔥 Top 5 Intraday Picks <span class="title-sub">(Best Bullish Scopes for Today)</span></h2>
+                    
+                    <div class="top-picks-grid" id="top-picks-container">
+                        <!-- Shimmer Skeleton loader while loading -->
+                        <div class="skeleton-card"></div>
+                        <div class="skeleton-card"></div>
+                        <div class="skeleton-card"></div>
+                        <div class="skeleton-card"></div>
+                        <div class="skeleton-card"></div>
+                    </div>
+                </div>
+                
+                <!-- Geopolitical News Feed -->
+                <div class="section-container">
+                    <h2 class="section-title">📰 Geopolitical Sentiment Hub <span class="title-sub">(Recent Macro News Influencing Markets)</span></h2>
+                    <div class="news-list-container" id="geopolitical-news-feed">
+                        <!-- Will be dynamically populated -->
+                    </div>
+                </div>
+                
+            </section>
+            
+            <!-- TAB 2: HISTORICAL LOGS -->
+            <section id="tab-history" class="tab-panel">
+                <div class="glass-card">
+                    <div class="card-header">
+                        <h2 class="card-title">Prediction History Logs</h2>
+                        <span class="card-subtitle">Review previous days' picks and performance</span>
+                    </div>
+                    <div class="card-body">
+                        <div class="history-list" id="history-log-list">
+                            <!-- Populated dynamically -->
+                            <div class="no-data">No previous execution history found. Run the analyzer from the dashboard.</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- TAB 3: SETTINGS -->
+            <section id="tab-settings" class="tab-panel">
+                <div class="settings-grid">
+                    
+                    <!-- Watchlist Settings -->
+                    <div class="glass-card">
+                        <div class="card-header">
+                            <h2 class="card-title">NSE Candidate Watchlist</h2>
+                            <span class="card-subtitle">Manage tickers evaluated for daily picks</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="watchlist-manager">
+                                <div class="add-ticker-row">
+                                    <input type="text" id="input-new-ticker" placeholder="e.g., INFIBEAM.NS, TATASTEEL.NS" class="input-field">
+                                    <button class="btn btn-accent" id="btn-add-ticker">Add Ticker</button>
+                                </div>
+                                <small class="field-hint">Note: NSE tickers must end with the suffix <strong>.NS</strong> (e.g. RELIANCE.NS).</small>
+                                
+                                <div class="ticker-list" id="watchlist-ticker-list">
+                                    <!-- Dynamic list of tags -->
+                                </div>
+                                
+                                <div class="watchlist-actions">
+                                    <button class="btn btn-secondary" id="btn-reset-watchlist">Reset to Default 20 Stocks</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Cloud API Server Connection -->
+                    <div class="glass-card">
+                        <div class="card-header">
+                            <h2 class="card-title">🌐 Cloud API Connection</h2>
+                            <span class="card-subtitle">Connect this frontend to your hosted Python backend</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="settings-form">
+                                <div class="form-group">
+                                    <label for="input-backend-url">Hosted Backend Base URL</label>
+                                    <div class="add-ticker-row">
+                                        <input type="url" id="input-backend-url" placeholder="e.g., https://stock-assistant.onrender.com" class="input-field">
+                                        <button class="btn btn-accent" id="btn-test-backend">Test Connection</button>
+                                    </div>
+                                    <small class="field-hint">
+                                        Leave empty to default to local execution (`http://127.0.0.1:5000`). If using a remote server like Render, enter its full URL.
+                                    </small>
+                                </div>
+                                <div class="connection-status-indicator" id="backend-connection-status" style="margin-top: 10px; font-weight: 500; font-size: 13px; display: none;">
+                                    <span class="status-dot" style="display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:6px;"></span>
+                                    <span class="status-text">Checking status...</span>
+                                </div>
+                                <div class="watchlist-actions" style="margin-top: 15px;">
+                                    <button class="btn btn-primary" id="btn-save-backend">Save Connection URL</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- System Configurations -->
+                    <div class="glass-card">
+                        <div class="card-header">
+                            <h2 class="card-title">Notification & Alerts Setup</h2>
+                            <span class="card-subtitle">Configure email and WhatsApp delivery credentials</span>
+                        </div>
+                        <div class="card-body">
+                            <form id="settings-form" class="settings-form">
+                                
+                                <h3 class="form-section-title">📧 Email Alert Configuration</h3>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="email_receiver">Target Recipient Email</label>
+                                        <input type="email" id="email_receiver" name="email_receiver" class="input-field" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="smtp_sender">Sender Email Address</label>
+                                        <input type="email" id="smtp_sender" name="smtp_sender" class="input-field" placeholder="e.g., alertsender@gmail.com">
+                                    </div>
+                                </div>
+                                
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="smtp_password">SMTP App Password</label>
+                                        <input type="password" id="smtp_password" name="smtp_password" class="input-field" placeholder="••••••••">
+                                        <small class="field-hint">For Gmail, generate an "App Password" under your Google Account Security.</small>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="smtp_server">SMTP Server Host</label>
+                                        <input type="text" id="smtp_server" name="smtp_server" class="input-field">
+                                    </div>
+                                </div>
+                                
+                                <h3 class="form-section-title">💬 WhatsApp Alert Configuration</h3>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="phone_number">Target WhatsApp Phone Number</label>
+                                        <input type="text" id="phone_number" name="phone_number" class="input-field" placeholder="e.g., 918802010840" required>
+                                        <small class="field-hint">Must include country code without "+" (e.g. 91 for India).</small>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="whatsapp_apikey">CallMeBot WhatsApp API Key</label>
+                                        <input type="text" id="whatsapp_apikey" name="whatsapp_apikey" class="input-field" placeholder="API Key">
+                                        <small class="field-hint">
+                                            To get a FREE API key in 30 seconds:<br>
+                                            Add <strong>+34 644 97 50 14</strong> on WhatsApp, then send message <code>I allow callmebot to send me messages</code>.
+                                        </small>
+                                    </div>
+                                </div>
+                                
+                                <h3 class="form-section-title">⏰ Automation Settings</h3>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label for="schedule_time">Daily Analysis Time</label>
+                                        <input type="time" id="schedule_time" name="schedule_time" class="input-field" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Timezone</label>
+                                        <input type="text" class="input-field" value="Asia/Kolkata (Indian Standard Time)" disabled>
+                                    </div>
+                                </div>
+                                
+                                <div class="form-actions">
+                                    <button type="submit" class="btn btn-primary" id="btn-save-settings">Save Configurations</button>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                    
+                </div>
+            </section>
+            
+        </main>
+        
+        <!-- App Footer -->
+        <footer class="app-footer">
+            <p>© 2026 Stock Assistant Dashboard • Developed for NSE India Intraday Trading</p>
+            <p class="warning-text">⚠️ Disclaimer: Intraday trading involves significant market risk. Trade responsibly and stick to your stop loss bands.</p>
+        </footer>
+        
+    </div>
+    
+    <!-- DETAILED CHART AND ANALYSIS MODAL (GLASSMORPHISM POPUP) -->
+    <div class="modal-overlay" id="chart-modal">
+        <div class="modal-container glass-card">
+            <button class="modal-close" id="btn-close-modal">✕</button>
+            
+            <div class="modal-header">
+                <div class="modal-title-row">
+                    <h2 class="modal-stock-title" id="modal-stock-name">RELIANCE INDUSTRIES LTD.</h2>
+                    <span class="modal-stock-ticker" id="modal-stock-ticker">RELIANCE.NS</span>
+                </div>
+                <div class="modal-price-row">
+                    <span class="modal-price-label">Current Price:</span>
+                    <strong class="modal-price-val" id="modal-stock-price">₹2,450.25</strong>
+                    <span class="modal-price-change" id="modal-stock-change">+1.25%</span>
+                </div>
+            </div>
+            
+            <div class="modal-grid">
+                
+                <!-- Main Technical Candlestick Overlay Chart -->
+                <div class="modal-chart-area">
+                    <div class="chart-header-row">
+                        <div class="chart-legend">
+                            <span class="legend-item"><span class="legend-color ema9-legend"></span> EMA 9</span>
+                            <span class="legend-item"><span class="legend-color ema21-legend"></span> EMA 21</span>
+                        </div>
+                        <div class="chart-zones-indicator">
+                            <span class="zone-badge entry-zone">Trade-In Zone</span>
+                            <span class="zone-badge profit-zone">Target Zone</span>
+                            <span class="zone-badge sl-zone">Stop-Loss Level</span>
+                        </div>
+                    </div>
+                    <div class="canvas-wrapper">
+                        <canvas id="stock-chart-canvas"></canvas>
+                    </div>
+                    
+                    <!-- Sub-Chart Container: RSI and MACD -->
+                    <div class="sub-charts-row">
+                        <div class="sub-chart-box">
+                            <h4 class="sub-chart-title">RSI (Relative Strength Index)</h4>
+                            <div class="canvas-wrapper-sub">
+                                <canvas id="rsi-chart-canvas"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Side Panel with Target Bands & News Rationale -->
+                <div class="modal-info-panel">
+                    
+                    <!-- Predicted Price Bands Box -->
+                    <div class="bands-card">
+                        <h3 class="panel-section-title">Predicted Trade Plan Bands</h3>
+                        <div class="bands-pills">
+                            <div class="band-pill-item entry">
+                                <span class="label">Trade-In (Entry) Band</span>
+                                <strong class="value" id="modal-band-entry">₹2,435.00 - ₹2,442.00</strong>
+                            </div>
+                            <div class="band-pill-item profit">
+                                <span class="label">Book-Profit (Target) Band</span>
+                                <strong class="value" id="modal-band-profit">₹2,475.00 - ₹2,490.00</strong>
+                            </div>
+                            <div class="band-pill-item sl">
+                                <span class="label">Strict Stop-Loss Level</span>
+                                <strong class="value" id="modal-band-sl">₹2,410.00</strong>
+                            </div>
+                            <div class="band-pill-item exit">
+                                <span class="label">Trade-Out Target & Rule</span>
+                                <strong class="value" id="modal-band-exit">Exit by 3:15 PM IST</strong>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Analysis Summary Indicators -->
+                    <div class="modal-indicators-scores">
+                        <h3 class="panel-section-title">Quant Analysis Scores</h3>
+                        <div class="scores-row">
+                            <div class="score-pill-small">
+                                <span class="lbl">Technical Score</span>
+                                <strong class="val" id="modal-score-tech">80%</strong>
+                            </div>
+                            <div class="score-pill-small">
+                                <span class="lbl">News Sentiment</span>
+                                <strong class="val" id="modal-score-news">Bullish (+0.4)</strong>
+                            </div>
+                            <div class="score-pill-small">
+                                <span class="lbl">Ideal Volatility</span>
+                                <strong class="val" id="modal-score-vol">Perfect (2.1%)</strong>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Stock-Specific News Feed -->
+                    <div class="modal-news-panel">
+                        <h3 class="panel-section-title">Stock Sentiment Headwinds</h3>
+                        <div class="modal-news-feed" id="modal-stock-news-feed">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+                    
+                </div>
+                
+            </div>
+        </div>
+    </div>
+    
+    <!-- Script file -->
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
